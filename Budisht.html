@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6b3e18">
+    <title>බුදු දහමේ දහම් කරුණු</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif;
+        }
+
+        body {
+            background-color: #2c241b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        .book-container {
+            width: 100%;
+            max-width: 900px;
+            height: 600px;
+            background: #fdf6e3;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 40px rgba(139, 90, 43, 0.2);
+            border: 4px solid #8b5a2b;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .book-header {
+            background: linear-gradient(135deg, #6b3e18, #8b5a2b);
+            color: #ffebcd;
+            text-align: center;
+            padding: 12px 15px;
+            border-bottom: 3px solid #d4af37;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .book-header h1 {
+            font-size: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        .book-header p {
+            font-size: 12px;
+            color: #f4e8c1;
+            margin-top: 2px;
+        }
+
+        .book-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .left-page {
+            width: 300px;
+            background-color: #f4e8c1;
+            border-right: 3px solid #c5a880;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: inset -10px 0 20px rgba(0,0,0,0.05);
+        }
+
+        .left-page h3 {
+            text-align: center;
+            color: #5c3317;
+            margin-bottom: 10px;
+            font-size: 16px;
+            border-bottom: 1px dashed #8b5a2b;
+            padding-bottom: 5px;
+        }
+
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .num-btn {
+            background-color: #fff8e7;
+            border: 2px solid #8b5a2b;
+            color: #5c3317;
+            font-size: 18px;
+            font-weight: bold;
+            height: 46px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 0 #8b5a2b;
+        }
+
+        .num-btn:hover {
+            background-color: #f3e0b5;
+            transform: translateY(-2px);
+        }
+
+        .num-btn.active {
+            background-color: #8b5a2b;
+            color: #fff8e7;
+            box-shadow: 0 1px 0 #4a2e14;
+            transform: translateY(2px);
+        }
+
+        .other-btn {
+            width: 100%;
+            margin-top: 8px;
+            height: 42px;
+            background-color: #fff3d1;
+            border: 2px solid #8b5a2b;
+            color: #5c3317;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #8b5a2b;
+            transition: all 0.2s ease;
+        }
+
+        .other-btn:hover {
+            background-color: #f3e0b5;
+        }
+
+        .other-btn.active {
+            background-color: #6b3e18;
+            color: #fff8e7;
+            box-shadow: 0 1px 0 #3d220f;
+            transform: translateY(2px);
+        }
+
+        .left-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .add-toggle-btn {
+            width: 100%;
+            padding: 11px;
+            background-color: #d4af37;
+            color: #3d220f;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #9e7e1b;
+            transition: 0.2s;
+        }
+
+        .add-toggle-btn:hover {
+            background-color: #e5c158;
+        }
+
+        .backup-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .mini-btn {
+            padding: 6px 8px;
+            background-color: #fffdf7;
+            color: #5c3317;
+            border: 1px solid #8b5a2b;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover {
+            background-color: #ead8a6;
+        }
+
+        .right-page {
+            flex: 1;
+            padding: 20px 24px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .right-page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #8b5a2b;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+            position: sticky;
+            top: -20px;
+            background: #fdf6e3;
+            z-index: 5;
+            padding-top: 4px;
+        }
+
+        .right-page-header h2 {
+            color: #5c3317;
+            font-size: 19px;
+        }
+
+        .count-badge {
+            background: #8b5a2b;
+            color: #fff8e7;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .topics-container {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .topic-card {
+            background-color: #fffdf7;
+            border: 1px solid #d4b483;
+            border-left: 5px solid #8b5a2b;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 16px;
+            color: #3d220f;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topic-card:hover {
+            background-color: #f9ebd2;
+            border-left-color: #d4af37;
+        }
+
+        .topic-title-area {
+            flex: 1;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .topic-title-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .topic-card span.hint {
+            font-size: 12px;
+            color: #8b5a2b;
+            opacity: 0.85;
+            white-space: nowrap;
+            margin-left: 8px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .edit-item-btn {
+            background-color: #fff3cd;
+            color: #7a5200;
+            border: 1px solid #d4af37;
+            border-radius: 5px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .edit-item-btn:hover {
+            background-color: #d4af37;
+            color: #2c241b;
+        }
+
+        .delete-item-btn {
+            background-color: #f8e3e3;
+            color: #9e1b1b;
+            border: 1px solid #d98282;
+            border-radius: 5px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .delete-item-btn:hover {
+            background-color: #c92a2a;
+            color: #ffffff;
+            border-color: #c92a2a;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                align-items: flex-start;
+                padding: 8px;
+            }
+
+            .book-container {
+                height: auto;
+                min-height: 92vh;
+                max-width: 100%;
+            }
+
+            .book-header h1 {
+                font-size: 20px;
+            }
+
+            .book-body {
+                flex-direction: column;
+                overflow: visible;
+            }
+
+            .left-page {
+                width: 100%;
+                border-right: none;
+                border-bottom: 3px solid #c5a880;
+                padding: 12px;
+            }
+
+            .numbers-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 6px;
+            }
+
+            .num-btn {
+                height: 42px;
+                font-size: 16px;
+            }
+
+            .right-page {
+                padding: 14px;
+                overflow-y: visible;
+            }
+
+            .right-page-header {
+                position: static;
+            }
+
+            .right-page-header h2 {
+                font-size: 17px;
+            }
+
+            .topic-card {
+                font-size: 15px;
+                padding: 9px 11px;
+                flex-wrap: wrap;
+            }
+
+            .topic-title-area {
+                width: 100%;
+            }
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal-box {
+            background: #fdf6e3;
+            border: 3px solid #8b5a2b;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 520px;
+            padding: 22px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal-box h3 {
+            color: #5c3317;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #5c3317;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #8b5a2b;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #fffdf7;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-save {
+            background: #8b5a2b;
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-copy {
+            background: #d4af37;
+            color: #2c241b;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-cancel {
+            background: #ccc;
+            color: #333;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-container">
+        <div class="book-header">
+            <h1>බුදු දහමේ දහම් කරුණු</h1>
+            <p>උපාලි ජිනතිස්ස.   2026 ....   071 8371318</p>
+        </div>
+
+        <div class="book-body">
+            <div class="left-page">
+                <div>
+                    <h3>අංකයක් තෝරන්න (1 - 12)</h3>
+                    <div class="numbers-grid" id="numbersGrid"></div>
+                    <button class="other-btn" id="otherBtn" onclick="selectCategory('other')">වෙනත්</button>
+                </div>
+                <div class="left-actions">
+                    <button class="add-toggle-btn" onclick="openAddModal()">+ නව කරුණක් එක් කරන්න</button>
+                    <div class="backup-row">
+                        <button class="mini-btn" onclick="exportData()">Export JSON</button>
+                        <button class="mini-btn" onclick="triggerImport()">Import JSON</button>
+                    </div>
+                    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importData(event)">
+                </div>
+            </div>
+
+            <div class="right-page">
+                <div class="right-page-header">
+                    <h2 id="selectedTitle">අංක 3 ට අදාළ දහම් කරුණු</h2>
+                    <span class="count-badge" id="countBadge">කරුණු 10</span>
+                </div>
+                <div class="topics-container" id="topicsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- නව කරුණක් එකතු කිරීම / Edit කිරීමේ Modal -->
+    <div class="modal-overlay" id="factModal" onclick="if(event.target===this) closeModal()">
+        <div class="modal-box">
+            <h3 id="modalTitle">නව දහම් කරුණක් එකතු කරන්න</h3>
+            <div class="form-group">
+                <label for="inputCategory">කාණ්ඩය තෝරන්න:</label>
+                <select id="inputCategory"></select>
+            </div>
+            <div class="form-group">
+                <label for="inputTopic">මාතෘකාව:</label>
+                <input type="text" id="inputTopic" value="">
+            </div>
+            <div class="form-group">
+                <label for="inputDetails">විස්තරය (කියවීමේ කවුළුවේ පෙන්වන කරුණු):</label>
+                <textarea id="inputDetails" rows="6"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">අවලංගු කරන්න</button>
+                <button class="btn-save" onclick="saveFact()">සුරකින්න</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- දිග විස්තර කියවීමේ Scrollable Modal -->
+    <div class="modal-overlay" id="viewModal" onclick="if(event.target===this) closeViewModal()">
+        <div class="modal-box" style="max-height:85vh;display:flex;flex-direction:column;">
+            <h3 id="viewTitle" style="border-bottom:1px solid #d4b483;padding-bottom:8px;"></h3>
+            <div id="viewDetails" style="white-space:pre-line;line-height:1.75;overflow-y:auto;padding:12px 4px;color:#3d220f;font-size:15px;"></div>
+            <div class="modal-actions">
+                <button class="btn-copy" onclick="copyViewDetails()">Copy කරන්න</button>
+                <button class="btn-save" onclick="closeViewModal()">වසන්න</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultDhammaData = {
+            1: [
+                { title: "ඒකායන මග්ගෝ", details: "සත්වයන්ගේ විශුද්ධිය පිණිස ඇති එකම මාර්ගය සතර සතිපට්ඨානයයි." },
+                { title: "එකම ධර්මය (සද්ධර්මය)", details: "මුල, මැද, අග යහපත් වූ අර්ථ සහිත ව්‍යංජන සහිත පරිපූර්ණ වූ ශ්‍රී සද්ධර්මය." },
+                { title: "එකම ආර්ය මාර්ගය", details: "නිවන් අවබෝධය පිණිස ඇති එකම ප්‍රතිපදාව ආර්ය අෂ්ටාංගික මාර්ගයයි." },
+                { title: "එකම චිත්තය (මූලික ස්වභාවය)", details: "සිත යනු පභස්සර (පිරිසිදු) ස්වභාවයෙන් යුක්ත වුවද ආගන්තුක කෙලෙස් නිසා කිලිටි වේ." },
+                { title: "එකම පරමාර්ථය (නිවන)", details: "සියලු සංසාරික දුක් කෙළවර කරන පරම ශාන්තිය නිර්වාණයයි." },
+                { title: "එකම සත්‍යය (ධර්මතාව)", details: "හේතුඵල දහමින් පවතින ස්වභාවික යථාර්ථය පටිච්ච සමුප්පාදයයි." },
+                { title: "එකම ගුරුවරයා", details: "ලොව්තුරා බුදුරජාණන් වහන්සේ දෙව් මිනිසුන්ට අසමසම ශාස්තෘන් වහන්සේ වෙති." },
+                { title: "එකම රසය (විමුක්ති රසය)", details: "බුද්ධ ධර්ම විනය නමැති මහා සාගරයේ ඇති එකම රසය විමුක්ති රසයයි." },
+                { title: "එකම ආහාරය (සිතට)", details: "සිත පවත්වාගෙන යන මූලික ප්‍රත්‍යය විඤ්ඤාණය හා නාමරූප සම්බන්ධතාවයයි." },
+                { title: "එකම සරණ (තමාම සරණ කරගැනීම)", details: "අත්තදීපා අත්තසරණා — තමන්ට තමාම පිහිට කරගෙන ධර්මය පිළිසරණ කරගෙන වාසය කිරීම." }
+            ],
+            2: [
+                { title: "ලෝකපාලක ධර්ම 2", details: "1. හිරි (පවට ලැජ්ජාව)\n2. ඔත්තප්ප (පවට බිය)" },
+                { title: "දෙවැදෑරුම් සත්‍යය", details: "1. සම්මුති සත්‍යය\n2. පරමාර්ථ සත්‍යය" },
+                { title: "දෙවැදෑරුම් ධ්‍යාන මනසිකාර", details: "1. සමථ භාවනාව (සිත එකඟ කිරීම)\n2. විදර්ශනා භාවනාව (යථාර්ථය දැකීම)" },
+                { title: "කුසල මූල 2 (ප්‍රධාන)", details: "1. අලෝභ (නිස්සරණ / පරිත්‍යාගය)\n2. අදෝස (මෛත්‍රිය / කරුණාව)" },
+                { title: "සිතේ ප්‍රධාන ස්වභාව 2", details: "1. සමථය (නොසැලෙන බව)\n2. විදර්ශනාව (අවබෝධය)" },
+                { title: "බුදු දහමේ මූලික පදනම් 2", details: "1. සීලය (හික්මීම)\n2. ප්‍රඥාව (නුවණ)" },
+                { title: "පින් කිරීමේ ප්‍රධාන ක්‍රම 2", details: "1. දානය (දීම)\n2. භාවනාව (සිත වැඩීම)" },
+                { title: "දුකට මූලික හේතු 2", details: "1. අවිජ්ජාව (නොදැනීම)\n2. තණ්හාව (ඇල්ම / ආශාව)" },
+                { title: "බුදු දහමේ ප්‍රධාන කොටස් 2", details: "1. ධර්මය (ඉගැන්වීම්)\n2. විනය (හික්මවීමේ නීති)" },
+                { title: "සංසාර ගමනේ ප්‍රධාන පක්ෂ 2", details: "1. අනුලෝම පටිච්ච සමුප්පාදය (දුක ඇතිවීම)\n2. පටිලෝම පටිච්ච සමුප්පාදය (දුක නැතිවීම)" }
+            ],
+            3: [
+                { title: "තිසරණය", details: "1. බුද්ධං සරණං ගච්ඡාමි\n2. ධම්මං සරණං ගච්ඡාමි\n3. සංඝං සරණං ගච්ඡාමි" },
+                { title: "ත්‍රිශික්ෂාව", details: "1. සීල ශික්ෂාව\n2. සමාධි ශික්ෂාව\n3. ප්‍රඥා ශික්ෂාව" },
+                { title: "තිලොව", details: "1. කාම ලෝකය\n2. රූප ලෝකය\n3. අරූප ලෝකය" },
+                { title: "ත්‍රිලක්ෂණය", details: "1. අනිච්ච (අනිත්‍ය)\n2. දුක්ඛ (දුක්ඛ)\n3. අනත්ත (අනාත්ම)" },
+                { title: "අකුසල මූල 3", details: "1. ලෝභ\n2. දෝස\n3. මෝහ" },
+                { title: "කුසල මූල 3", details: "1. අලෝභ\n2. අදෝස\n3. අමෝහ" },
+                { title: "ත්‍රිවිධ තණ්හා", details: "1. කාම තණ්හා\n2. භව තණ්හා\n3. විභව තණ්හා" },
+                { title: "තුන්දොර", details: "1. කාය ද්වාරය\n2. වාග් ද්වාරය\n3. මනෝ ද්වාරය" },
+                { title: "බුද්ධානුසාසනා 3", details: "1. සියලු පව් නොකිරීම\n2. කුසල් දහම් රැස් කිරීම\n3. සිත පිරිසිදු කරගැනීම" },
+                { title: "බෝධි 3 වර්ගය", details: "1. සම්මා සම්බෝධි\n2. පච්චේක බෝධි\n3. ශ්‍රාවක බෝධි" }
+            ],
+            4: [
+                { title: "චතුරාර්ය සත්‍යය", details: "1. දුක්ඛ ආර්ය සත්‍යය\n2. දුක්ඛ සමුදය ආර්ය සත්‍යය\n3. දුක්ඛ නිරෝධ ආර්ය සත්‍යය\n4. දුක්ඛ නිරෝධගාමිනී පටිපදා ආර්ය සත්‍යය" },
+                { title: "සතර බ්‍රහ්ම විහරණ", details: "1. මෙත්තා\n2. කරුණා\n3. මුදිතා\n4. උපේක්ඛා" },
+                { title: "සතර සතිපට්ඨානය", details: "1. කායානුපස්සනාව\n2. වේදනානුපස්සනාව\n3. චිත්තානුපස්සනාව\n4. ධම්මානුපස්සනාව" },
+                { title: "සතර සම්‍යක් ප්‍රධාන වීර්යය", details: "1. උපන් අකුසල් ප්‍රහාණය කිරීමේ වීර්යය\n2. නූපන් අකුසල් නූපදවීමේ වීර්යය\n3. නූපන් කුසල් ඉපදවීමේ වීර්යය\n4. උපන් කුසල් වැඩිදියුණු කිරීමේ වීර්යය" },
+                { title: "සතර ඉර්ධිපාද", details: "1. ඡන්ද ඉර්ධිපාද\n2. චිත්ත ඉර්ධිපාද\n3. වීර්ය ඉර්ධිපාද\n4. වීමංසා ඉර්ධිපාද" },
+                { title: "සතර සංග්‍රහ වස්තු", details: "1. දානය\n2. ප්‍රිය වචනය\n3. අර්ථචර්යාව\n4. සමානාත්මතාවය" },
+                { title: "සතර අගතිය", details: "1. ඡන්දාගතිය\n2. ද්වේෂාගතිය\n3. භයාගතිය\n4. මෝහාගතිය" },
+                { title: "සතර අපාය", details: "1. නිරය\n2. තිරිසන් යෝනිය\n3. ප්‍රේත විෂය\n4. අසුර නිකාය" },
+                { title: "සතර මාර්ග ඵල", details: "1. සෝවාන්\n2. සකෘදාගාමී\n3. අනාගාමී\n4. අරහත්" },
+                { title: "සතර ආහාර", details: "1. කබලිංකාර ආහාරය\n2. ඵස්ස ආහාරය\n3. මනෝසංචේතනා ආහාරය\n4. විඤ්ඤාණ ආහාරය" }
+            ],
+            5: [
+                { title: "පංචශීලය", details: "1. ප්‍රාණඝාතයෙන් වැළකීම\n2. අදත්තාදානයෙන් වැළකීම\n3. කාම මිථ්‍යාචාරයෙන් වැළකීම\n4. මුසාවාදයෙන් වැළකීම\n5. සුරාමේරයෙන් වැළකීම" },
+                { title: "පංචස්කන්ධය", details: "1. රූප\n2. වේදනා\n3. සංඥා\n4. සංඛාර\n5. විඤ්ඤාණ" },
+                { title: "පංච නීවරණ", details: "1. කාමච්ඡන්ද\n2. ව්‍යාපාද\n3. ථීනමිද්ධ\n4. උද්ධච්ච කුක්කුච්ච\n5. විචිකිච්ඡා" },
+                { title: "පංච ඉන්ද්‍රිය", details: "1. සද්ධින්ද්‍රිය\n2. විරියින්ද්‍රිය\n3. සතින්ද්‍රිය\n4. සමාධින්ද්‍රිය\n5. පඤ්ඤින්ද්‍රිය" },
+                { title: "පංච බල", details: "1. සද්ධා බල\n2. විරිය බල\n3. සති බල\n4. සමාධි බල\n5. පඤ්ඤා බල" },
+                { title: "පංච මහා බැලුම්", details: "1. කාලය\n2. දීපය\n3. දේශය\n4. කුලය\n5. මව්" },
+                { title: "පංච ආනන්තරිය කර්ම", details: "1. මාතෘ ඝාතනය\n2. පිතෘ ඝාතනය\n3. රහත් ඝාතනය\n4. බුදුන්ගේ ඇඟ ලේ සෙලවීම\n5. සංඝ භේදය" },
+                { title: "පංච කාම ගුණ", details: "1. රූප\n2. ශබ්ද\n3. ගන්ධ\n4. රස\n5. ස්පර්ශ" },
+                { title: "ගිහි ධනයේ ප්‍රයෝජන 5", details: "1. තමා, මව්පිය, අඹුදරුවන් සැපවත් කිරීම\n2. හිතමිතුරන් සැපවත් කිරීම\n3. ආපදා වලින් ආරක්ෂා වීම\n4. පංචබලි දීම\n5. ශ්‍රමණ බ්‍රාහ්මණයන්ට දන් දීම" },
+                { title: "සීලයේ ආනිසංස 5", details: "1. මහත් භෝග සම්පත් ලැබීම\n2. යහපත් කීර්තිය පැතිරීම\n3. පිරිස් මැදට විශාරදව යා හැකිවීම\n4. නොමුළාව කළුරිය කිරීම\n5. සුගතියේ ඉපදීම" }
+            ],
+            6: [
+                { title: "ෂඩ් ඉන්ද්‍රියයන්", details: "1. චක්ඛු\n2. සෝත\n3. ඝාණ\n4. ජිව්හා\n5. කාය\n6. මන" },
+                { title: "ෂඩ් ආයතන (අභ්‍යන්තර)", details: "1. චක්ඛායතන\n2. සෝතායතන\n3. ඝාණායතන\n4. ජිව්හායතන\n5. කායායතන\n6. මනායතන" },
+                { title: "ෂඩ් විඤ්ඤාණ", details: "1. චක්ඛු විඤ්ඤාණ\n2. සෝත විඤ්ඤාණ\n3. ඝාණ විඤ්ඤාණ\n4. ජිව්හා විඤ්ඤාණ\n5. කාය විඤ්ඤාණ\n6. මනෝ විඤ්ඤාණ" },
+                { title: "ෂඩ් ධාතු", details: "1. පඨවි\n2. ආපෝ\n3. තේජෝ\n4. වායෝ\n5. ආකාස\n6. විඤ්ඤාණ" },
+                { title: "භෝග විනාශයේ දොරටු 6", details: "1. මත්පැන් පානය\n2. අවේලාවේ වීදි සංචාරය\n3. නැටුම් ගැයුම් බැලීමට යාම\n4. සූදුව\n5. පාප මිත්‍ර සේවනය\n6. කම්මැලිකම" },
+                { title: "සිඟාලෝවාදයේ දිශා 6", details: "1. නැගෙනහිර (මව්පිය)\n2. දකුණ (ගුරුවරු)\n3. බස්නාහිර (අඹුදරුවන්)\n4. උතුර (මිතුරන්)\n5. යට (සේවකයන්)\n6. උඩ (ශ්‍රමණ බ්‍රාහ්මණයන්)" },
+                { title: "සාරණීය ධර්ම 6", details: "1. මෙත්තා කාය කර්ම\n2. මෙත්තා වාග් කර්ම\n3. මෙත්තා මනෝ කර්ම\n4. සාධාරණ භෝග භේදය\n5. සීල සාමාන්‍යතා\n6. දිට්ඨි සාමාන්‍යතා" },
+                { title: "ෂඩ් අනුස්සති", details: "1. බුද්ධානුස්සති\n2. ධම්මානුස්සති\n3. සංඝානුස්සති\n4. සීලානුස්සති\n5. චාගානුස්සති\n6. දේවතානුස්සති" },
+                { title: "ෂඩ් ඡවි වර්ණ", details: "1. නීල\n2. පීත\n3. ලෝහිත\n4. ඕදාත\n5. මාංජෙට්ඨ\n6. ප්‍රභාස්වර" },
+                { title: "සිතේ ඇතිවන මූලික චිත්ත 6 කාණ්ඩ", details: "1. රූප දැකීම\n2. ශබ්ද ඇසීම\n3. ගඳ ආඝ්‍රාණය\n4. රස විඳීම\n5. ස්පර්ශය\n6. ධර්ම අරමුණු සිතීම" }
+            ],
+            7: [
+                { title: "සප්ත බොජ්ඣංග", details: "1. සති\n2. ධම්මවිචය\n3. විරිය\n4. පීති\n5. පස්සද්ධි\n6. සමාධි\n7. උපේක්ඛා" },
+                { title: "සප්ත අපරිහානීය ධර්ම (වජ්ජීන්ගේ)", details: "1. නිතර රැස්වීම\n2. සමඟිව රැස්වීම හා විසිරීම\n3. නොපැනවූ දේ නොපැනවීම හා පැනවූ දේ රැකීම\n4. වැඩිහිටියන්ට ගරු කිරීම\n5. කාන්තාවන්ට ගෞරව කිරීම\n6. පූජනීය ස්ථාන රැකීම\n7. රහතුන්ට රැකවරණය දීම" },
+                { title: "සප්ත ආර්ය ධන", details: "1. සද්ධා ධනය\n2. සීල ධනය\n3. හිරි ධනය\n4. ඔත්තප්ප ධනය\n5. සුත ධනය\n6. චාග ධනය\n7. පඤ්ඤා ධනය" },
+                { title: "සප්ත සප්පුරිස ධර්ම", details: "1. ධර්මය දැනීම\n2. අර්ථය දැනීම\n3. තමා දැනීම\n4. පමණ දැනීම\n5. කාලය දැනීම\n6. පිරිස දැනීම\n7. පුද්ගලයා දැනීම" },
+                { title: "සප්ත විසුද්ධි", details: "1. සීල විසුද්ධි\n2. චිත්ත විසුද්ධි\n3. දිට්ඨි විසුද්ධි\n4. කංඛාවිතරණ විසුද්ධි\n5. මග්ගාමග්ගඤාණදස්සන විසුද්ධි\n6. පටිපදාඤාණදස්සන විසුද්ධි\n7. ඤාණදස්සන විසුද්ධි" },
+                { title: "සප්ත සංයෝජන (උදා)", details: "1. අනුනය\n2. පටිඝ\n3. දිට්ඨි\n4. විචිකිච්ඡා\n5. මාන\n6. භවරාග\n7. අවිජ්ජා" },
+                { title: "සප්ත භූමි (සෝවාන් මඟ)", details: "1. සුතමය ඤාණ\n2. චින්තාමය ඤාණ\n3. භාවනාමය ඤාණ\n4. සම්මර්ශන ඤාණ\n5. උදයබ්බය ඤාණ\n6. භංග ඤාණ\n7. ආදීනව ඤාණ" },
+                { title: "සප්ත ස්ථාන (බෝධියෙන් පසු සති 7)", details: "1. බෝධි පල්ලංකය\n2. අනිමිස ලෝචනය\n3. රුවන් සක්මන\n4. රුවන් ගර\n5. අජපාල නුගරුක\n6. මුචලින්ද රුක\n7. රාජායතන රුක" },
+                { title: "සප්ත ශ්‍රාවක ඵල ලාභීන්", details: "1. සද්ධානුසාරී\n2. ධම්මානුසාරී\n3. සද්ධා විමුක්ත\n4. දිට්ඨිප්පත්ත\n5. කායසක්ඛී\n6. උභතෝභාග විමුක්ත\n7. පඤ්ඤා විමුක්ත" },
+                { title: "සප්ත කල්‍යාණ මිත්‍ර ගුණ", details: "1. දීමට අපහසු දේ දීම\n2. කිරීමට අපහසු දේ කිරීම\n3. ඉවසීමට අපහසු දේ ඉවසීම\n4. රහස් හෙළි කිරීම\n5. රහස් සැඟවීම\n6. විපතේදී අත් නොහැරීම\n7. දුප්පත් වූ විට පිළිකුල් නොකිරීම" }
+            ],
+            8: [
+                { title: "ආර්ය අෂ්ටාංගික මාර්ගය", details: "1. සම්මා දිට්ඨි\n2. සම්මා සංකප්ප\n3. සම්මා වාචා\n4. සම්මා කම්මන්ත\n5. සම්මා ආජීව\n6. සම්මා වායාම\n7. සම්මා සති\n8. සම්මා සමාධි" },
+                { title: "අටලෝ දහම", details: "1. ලාභ\n2. අලාභ\n3. යස\n4. අයස\n5. නින්දා\n6. ප්‍රශංසා\n7. සැප\n8. දුක" },
+                { title: "අටමහා කුසල්", details: "1. කඨින චීවර පූජාව\n2. අෂ්ට පරිෂ්කාර පූජාව\n3. ආවාස පූජාව\n4. බුද්ධ ප්‍රමුඛ මහා සංඝයාට දන් දීම\n5. ධර්ම පුස්තක ලියවීම/පූජාව\n6. කෙත්වතු පූජාව\n7. බුද්ධ ප්‍රතිමා කරවීම\n8. වැසිකිළි තනවා පූජාව" },
+                { title: "අට මහා නරක", details: "1. සංජීව\n2. කාළසූත්ත\n3. සංඝාත\n4. රෞරව\n5. මහා රෞරව\n6. තාපන\n7. ප්‍රතාපන\n8. අවීචි" },
+                { title: "අට සිල්", details: "1. ප්‍රාණඝාතය\n2. අදත්තාදානය\n3. අබ්‍රහ්මචරියාව\n4. මුසාවාදය\n5. සුරාමේරය\n6. විකාල භෝජනය\n7. නැටුම් ගැයුම් ආදිය\n8. උස් ආසන මහාසන" },
+                { title: "අෂ්ට විද්‍යා", details: "1. විදර්ශනා ඤාණ\n2. මනෝමයිද්ධි ඤාණ\n3. ඉද්ධිවිධ ඤාණ\n4. දිබ්බසෝත ඤාණ\n5. චේතෝපරිය ඤාණ\n6. පුබ්බේනිවාසානුස්සති ඤාණ\n7. දිබ්බචක්ඛු ඤාණ\n8. ආසවක්ඛය ඤාණ" },
+                { title: "අෂ්ට සමාපත්ති", details: "1. ප්‍රථම ධ්‍යානය\n2. ද්විතීය ධ්‍යානය\n3. තෘතීය ධ්‍යානය\n4. චතුර්ථ ධ්‍යානය\n5. ආකාසානඤ්චායතන\n6. විඤ්ඤාණඤ්චායතන\n7. ආකිඤ්චඤ්ඤායතන\n8. නේවසඤ්ඤානාසඤ්ඤායතන" },
+                { title: "බුදුරදුන්ගේ අෂ්ට ශ්‍රාවකයන් / මහා ශ්‍රාවකයන් (උදා)", details: "සාරිපුත්ත, මොග්ගල්ලාන, මහා කාශ්‍යප, අනුරුද්ධ, ආනන්ද, උපාලි, කච්චායන, පුණ්ණ යන මහරහතන් වහන්සේලා." },
+                { title: "සම්මා වාචා අංග / වචී සුචරිත 4 හා මූල 4", details: "බොරු කීමෙන්, කේලාම් කීමෙන්, පරුෂ වචනයෙන් සහ හිස් වචනයෙන් වැළකීම." },
+                { title: "සම්මා කම්මන්ත / කාය සුචරිත 3 හා පදනම", details: "ප්‍රාණඝාතයෙන්, අදත්තාදානයෙන් සහ කාම මිථ්‍යාචාරයෙන් වැළකීම." }
+            ],
+            9: [
+                { title: "නව අරහාදී බුදුගුණ", details: "1. අරහං\n2. සම්මා සම්බුද්ධෝ\n3. විජ්ජාචරණ සම්පන්නෝ\n4. සුගතෝ\n5. ලෝකවිදූ\n6. අනුත්තරෝ පුරිසදම්ම සාරථී\n7. සත්ථා දේවමනුස්සානං\n8. බුද්ධෝ\n9. භගවා" },
+                { title: "නවාංග සත්ථු ශාසනය", details: "1. සුත්ත\n2. ගෙය්‍ය\n3. වෙය්‍යාකරණ\n4. ගාථා\n5. උදාන\n6. ඉතිවුත්තක\n7. ජාතක\n8. අබ්භූතධම්ම\n9. වේදල්ල" },
+                { title: "නව සීවථික භාවනා (කායානුපස්සනා)", details: "මළ සිරුරක අවස්ථා 9 ඇසුරින් කයේ අනිත්‍ය ස්වභාවය මෙනෙහි කිරීම." },
+                { title: "නව අනුපුබ්බ විහාර සමාපත්ති", details: "ධ්‍යාන 4, අරූපාවචර 4 සහ සඤ්ඤාවේදයිත නිරෝධය යන 9." },
+                { title: "නව ආඝාත වස්තු (කෙලෙස් නැති කිරීමට)", details: "මට අවැසි දේ කළා, කරනවා, කරයි ආදී වශයෙන් තරහ පාලනය කරගැනීම." },
+                { title: "සංඝ ගුණ (නව වැදෑරුම් සංඝරත්න ගුණ)", details: "1. සුපටිපන්නෝ\n2. උජුපටිපන්නෝ\n3. ඤායපටිපන්නෝ\n4. සාමීචිපටිපන්නෝ\n5. ආහුණෙය්‍යෝ\n6. පාහුණෙය්‍යෝ\n7. දක්ඛිණෙය්‍යෝ\n8. අඤ්ජලිකරණීයෝ\n9. අනුත්තරං පුඤ්ඤක්ඛෙත්තං ලෝකස්ස" },
+                { title: "නව වේදනා (කාම, රූප, අරූප අනුව)", details: "සාමිස, නිරාමිස සහ උපේක්ඛා වේදනාවන්ගේ බෙදීම." },
+                { title: "නව විධ මාන", details: "තමා අන් අයට වඩා උසස්, සමාන හෝ පහත් යැයි සිතන ආකාර 9." },
+                { title: "නව අකුසල චේතනා පසුබිම්", details: "ලෝභ, දෝස, මෝහ මුල් කරගෙන ඇතිවන අකුසල් සිත්." },
+                { title: "නව කුසල ධර්ම (ධම්මානුපස්සනා ආශ්‍රිත)", details: "සිහිය, නුවණ සහ ධර්ම විමර්ශනය වැඩෙන කුසල පක්ෂය." }
+            ],
+            10: [
+                { title: "දස රාජ ධර්ම", details: "1. දාන\n2. සීල\n3. පරිත්‍යාග\n4. ආජ්ජව (ඍජු බව)\n5. මද්දව (මෘදු බව)\n6. තප\n7. අක්කෝධ\n8. අවිහිංසා\n9. ඛන්ති (ඉවසීම)\n10. අවිරෝධතා" },
+                { title: "දස පාරමිතා", details: "1. දාන\n2. සීල\n3. නෙක්ඛම්ම\n4. පඤ්ඤා\n5. විරිය\n6. ඛන්ති\n7. සච්ච\n8. අධිට්ඨාන\n9. මෙත්තා\n10. උපේක්ඛා" },
+                { title: "දස අකුසල කර්ම", details: "කයින් 3 (ප්‍රාණඝාත, අදත්තාදාන, කාමමිථ්‍යාචාර)\nවචනයෙන් 4 (මුසාවාද, පිසුණාවාචා, ඵරුසාවාචා, සම්ඵප්පලාප)\nමනසින් 3 (අභිජ්ඣා, ව්‍යාපාද, මිථ්‍යාදිට්ඨි)" },
+                { title: "දස කුසල කර්ම", details: "දස අකුසලයන්ගෙන් වැළකී සිටීමෙන් සිදුවන කුසල කර්ම 10." },
+                { title: "දස සංයෝජන", details: "සක්කාය දිට්ඨි, විචිකිච්ඡා, සීලබ්බත පරාමාස, කාමරාග, පටිඝ, රූපරාග, අරූපරාග, මාන, උද්ධච්ච, අවිජ්ජා." },
+                { title: "දස පුණ්‍ය ක්‍රියා", details: "දාන, සීල, භාවනා, අපචායන, වෙය්‍යාවච්ච, පත්තිදාන, පත්තානුමෝදනා, ධම්මස්සවන, ධම්මදේසනා, දිට්ඨිජුකර්ම." },
+                { title: "දස සක්විති වත්", details: "රාජ්‍ය පාලකයෙකු විසින් රැකිය යුතු ධර්ම 10." },
+                { title: "දස කසිණ", details: "පඨවි, ආපෝ, තේජෝ, වායෝ, නීල, පීත, ලෝහිත, ඕදාත, ආලෝක, ආකාස." },
+                { title: "දස අසුභ", details: "උද්ධුමාතක, විනීලක, විපුබ්බක, විච්ඡිද්දක, වික්ඛායිතක, වික්ඛිත්තක, හතවික්ඛිත්තක, ලෝහිතක, පුළුවක, අට්ඨික." },
+                { title: "දස සීලය (පැවිදි / සීල)", details: "පංචශීලයට අමතරව විකාල භෝජන, නැටුම්-ගැයුම්, මල්-සුවඳ, උස් ආසන, රන්-රිදී පිළිගැනීමෙන් වැළකීම." }
+            ],
+            11: [
+                { title: "මෛත්‍රී ආනිසංස 11", details: "1. සුවසේ නිදයි\n2. සුවසේ අවදි වෙයි\n3. නපුරු සිහින නොදකියි\n4. මිනිසුන්ට ප්‍රිය වෙයි\n5. අමනුෂ්‍යයන්ට ප්‍රිය වෙයි\n6. දෙවියෝ රකිති\n7. ගිනි, වසවිස, අවි ආයුධ නොවදියි\n8. වහා සිත සමාධිමත් වෙයි\n9. මුහුණ ප්‍රසන්න වෙයි\n10. නොමුළාව කළුරිය කරයි\n11. මතු බ්‍රහ්ම ලෝකයේ උපදියි" },
+                { title: "විරිය සම්බොජ්ඣංගය ඇතිවීමේ කරුණු 11", details: "අපාය භය මෙනෙහි කිරීම, ආනිසංස දැකීම, ගමන් මඟ දැකීම, පිණ්ඩපාතයට ගරු කිරීම, භෝජනයට ගරු කිරීම, සේනාසනයට ගරු කිරීම, විවේකයට ගරු කිරීම, වීර්ය ඇත්තන් ඇසුරු කිරීම, ප්‍රඥාවන්තයන් ඇසුරු කිරීම, එබඳු අය වෙත නැඹුරුවීම, එහි සිත පිහිටුවීම." }
+            ],
+            12: [
+                { title: "ද්වාදස පටිච්ච සමුප්පාදය", details: "1. අවිජ්ජා\n2. සංඛාර\n3. විඤ්ඤාණ\n4. නාමරූප\n5. සළායතන\n6. ඵස්ස\n7. වේදනා\n8. තණ්හා\n9. උපාදාන\n10. භව\n11. ජාති\n12. ජරා-මරණ" },
+                { title: "ද්වාදස ආයතන", details: "අභ්‍යන්තර ආයතන 6: චක්ඛායතන, සෝතායතන, ඝාණායතන, ජිව්හායතන, කායායතන, මනායතන.\nබාහිර ආයතන 6: රූපායතන, සද්දායතන, ගන්ධායතන, රසායතන, ඵොට්ඨබ්බායතන, ධම්මායතන." }
+            ],
+            other: [
+                { title: "කාලාම සූත්‍රයේ මූලික ඉගැන්වීම", details: "ඇසූ පමණින්, පරම්පරාවෙන් පැවත එන පමණින් නොව තමාගේ නුවණින් විමසා යහපත් දේ පිළිගැනීම." }
+            ]
+        };
+
+        const STORAGE_KEY = 'dhammaBookData_v4';
+        let dhammaData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultDhammaData));
+        if (!dhammaData.other) dhammaData.other = [];
+
+        let currentCategory = 3;
+        let editingState = null;
+
+        const numbersGrid = document.getElementById('numbersGrid');
+        const otherBtn = document.getElementById('otherBtn');
+        const topicsContainer = document.getElementById('topicsContainer');
+        const selectedTitle = document.getElementById('selectedTitle');
+        const countBadge = document.getElementById('countBadge');
+        const inputCategorySelect = document.getElementById('inputCategory');
+        const modalTitle = document.getElementById('modalTitle');
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dhammaData));
+        }
+
+        function init() {
+            numbersGrid.innerHTML = '';
+            inputCategorySelect.innerHTML = '';
+
+            for (let i = 1; i <= 12; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'num-btn';
+                btn.dataset.cat = String(i);
+                btn.innerText = i;
+                btn.onclick = () => selectCategory(i);
+                numbersGrid.appendChild(btn);
+
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.innerText = `අංක ${i}`;
+                inputCategorySelect.appendChild(opt);
+            }
+
+            const otherOpt = document.createElement('option');
+            otherOpt.value = 'other';
+            otherOpt.innerText = 'වෙනත්';
+            inputCategorySelect.appendChild(otherOpt);
+
+            updateActiveButtons();
+            renderTopics(currentCategory);
+        }
+
+        function updateActiveButtons() {
+            document.querySelectorAll('.num-btn').forEach(btn => {
+                btn.classList.toggle('active', String(currentCategory) === btn.dataset.cat);
+            });
+            otherBtn.classList.toggle('active', currentCategory === 'other');
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            updateActiveButtons();
+            renderTopics(cat);
+        }
+
+        function renderTopics(cat) {
+            selectedTitle.innerText = cat === 'other'
+                ? 'වෙනත් — දහම් කරුණු'
+                : `අංක ${cat} ට අදාළ දහම් කරුණු`;
+
+            topicsContainer.innerHTML = '';
+
+            const list = dhammaData[cat] || [];
+            countBadge.innerText = `කරුණු ${list.length}`;
+
+            if (list.length === 0) {
+                topicsContainer.innerHTML = `<div style="text-align:center;color:#8c7355;margin-top:30px;">මෙම කොටසේ කරුණු නොමැත. "+ නව කරුණක් එක් කරන්න" ඔබා කරුණක් එක් කරන්න.</div>`;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'topic-card';
+
+                const titleArea = document.createElement('div');
+                titleArea.className = 'topic-title-area';
+                titleArea.innerHTML = `
+                    <span class="topic-title-text"><strong>${index + 1}.</strong> ${item.title}</span>
+                    <span class="hint">බලන්න ›</span>
+                `;
+                titleArea.onclick = () => {
+                    openViewModal(item.title, item.details);
+                };
+
+                const actions = document.createElement('div');
+                actions.className = 'card-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'edit-item-btn';
+                editBtn.innerText = 'Edit';
+                editBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    openEditModal(cat, index);
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'delete-item-btn';
+                delBtn.innerText = 'මකන්න';
+                delBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteFact(cat, index);
+                };
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+
+                card.appendChild(titleArea);
+                card.appendChild(actions);
+                topicsContainer.appendChild(card);
+            });
+        }
+
+        function openViewModal(title, details) {
+            document.getElementById('viewTitle').innerText = `📌 ${title}`;
+            document.getElementById('viewDetails').innerText = details;
+            document.getElementById('viewModal').style.display = 'flex';
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+        }
+
+        function copyViewDetails() {
+            const title = document.getElementById('viewTitle').innerText;
+            const details = document.getElementById('viewDetails').innerText;
+            const fullText = `${title}\n\n${details}`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(fullText).then(() => {
+                    alert("විස්තරය Copy කරන ලදී.");
+                }).catch(() => {
+                    fallbackCopy(fullText);
+                });
+            } else {
+                fallbackCopy(fullText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            alert("විස්තරය Copy කරන ලදී.");
+        }
+
+        function clearModalInputs() {
+            document.getElementById('inputTopic').value = '';
+            document.getElementById('inputDetails').value = '';
+        }
+
+        function openAddModal() {
+            editingState = null;
+            modalTitle.innerText = 'නව දහම් කරුණක් එකතු කරන්න';
+            clearModalInputs();
+            inputCategorySelect.value = String(currentCategory);
+            document.getElementById('factModal').style.display = 'flex';
+            document.getElementById('inputTopic').focus();
+        }
+
+        function openEditModal(cat, index) {
+            const item = dhammaData[cat][index];
+            editingState = { category: cat, index };
+            modalTitle.innerText = 'දහම් කරුණ සංස්කරණය කරන්න (Edit)';
+            inputCategorySelect.value = String(cat);
+            document.getElementById('inputTopic').value = item.title;
+            document.getElementById('inputDetails').value = item.details;
+            document.getElementById('factModal').style.display = 'flex';
+            document.getElementById('inputTopic').focus();
+        }
+
+        function closeModal() {
+            editingState = null;
+            clearModalInputs();
+            document.getElementById('factModal').style.display = 'none';
+        }
+
+        function saveFact() {
+            const selectedVal = inputCategorySelect.value;
+            const targetCat = selectedVal === 'other' ? 'other' : parseInt(selectedVal, 10);
+            const title = document.getElementById('inputTopic').value.trim();
+            const details = document.getElementById('inputDetails').value.trim();
+
+            if (!title || !details) {
+                alert("කරුණාකර මාතෘකාව සහ විස්තරය යන දෙකම ඇතුළත් කරන්න.");
+                return;
+            }
+
+            if (!dhammaData[targetCat]) {
+                dhammaData[targetCat] = [];
+            }
+
+            if (editingState) {
+                const oldCat = editingState.category;
+                const oldIndex = editingState.index;
+                if (String(oldCat) === String(targetCat)) {
+                    dhammaData[targetCat][oldIndex] = { title, details };
+                } else {
+                    dhammaData[oldCat].splice(oldIndex, 1);
+                    dhammaData[targetCat].push({ title, details });
+                }
+            } else {
+                dhammaData[targetCat].push({ title, details });
+            }
+
+            saveToStorage();
+            closeModal();
+            selectCategory(targetCat);
+        }
+
+        function deleteFact(cat, index) {
+            const itemTitle = dhammaData[cat][index].title;
+            if (confirm(`"${itemTitle}" යන කරුණ මකා දමන්නද?`)) {
+                dhammaData[cat].splice(index, 1);
+                saveToStorage();
+                renderTopics(cat);
+            }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(dhammaData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'buddhist_dhamma_backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function triggerImport() {
+            document.getElementById('importFileInput').click();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (typeof parsed !== 'object' || parsed === null) {
+                        throw new Error('Invalid format');
+                    }
+                    if (!parsed.other) parsed.other = [];
+                    dhammaData = parsed;
+                    saveToStorage();
+                    renderTopics(currentCategory);
+                    alert("JSON Backup දත්ත සාර්ථකව පූරණය කරන ලදී.");
+                } catch (err) {
+                    alert("නිවැරදි JSON Backup ගොනුවක් නොවේ.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        init();
+    </script>
+</body>
+</html>
